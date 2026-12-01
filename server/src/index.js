@@ -6,7 +6,7 @@ import cors from 'cors'
 import multer from 'multer'
 import { loadEnv } from './env.js'
 import { db, flush, nextId, openDatabase, save, storeKind } from './db.js'
-import { auth, confirmSupabaseUser, sign, verifyInitData } from './auth.js'
+import { auth, confirmSupabaseUser, sendSupabaseEmailCode, sign, verifyInitData, verifySupabaseEmailCode } from './auth.js'
 import { initQueue, notify, orderStatusCopy } from './notify.js'
 import { seedIfEmpty } from './seed.js'
 import { chargeCard, createPayment } from './payments.js'
@@ -362,6 +362,55 @@ app.get('/api/me', auth, (req, res) => {
   const payload = sessionOf(req.user)
   delete payload.token
   res.json(payload)
+})
+
+app.post('/api/auth/email/send', async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 400, 'Почта нодуруст аст')
+  try {
+    await sendSupabaseEmailCode(email)
+    res.json({ ok: true })
+  } catch (error) {
+    fail(res, error.status || 500, error.message || 'Нашуд. Боз кӯшиш кунед')
+  }
+})
+
+app.post('/api/auth/email/verify', async (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase()
+  const token = String(req.body?.token || '').trim()
+  if (!email) return fail(res, 400, 'Аввал почтаро нависед')
+  if (!token) return fail(res, 400, 'Рамзро аз нома нависед')
+  try {
+    const account = await verifySupabaseEmailCode(email, token)
+    const address = String(account.email || email).trim().toLowerCase()
+    let user = db.users.find((item) => item.supabaseId === account.id || item.email === address)
+    if (!user) {
+      const local = address.split('@')[0].replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+      user = {
+        id: nextId('user'),
+        telegramId: null,
+        supabaseId: account.id,
+        email: address,
+        firstName: (local || 'Корбар').slice(0, 40),
+        lastName: '',
+        username: '',
+        photo: '',
+        phone: '',
+        role: 'buyer',
+        status: 'active',
+        createdAt: new Date().toISOString(),
+      }
+      db.users.push(user)
+    } else {
+      user.supabaseId = account.id
+      user.email = address
+    }
+    if (user.status === 'blocked') return fail(res, 403, 'Ҳисоби шумо баста шудааст')
+    save()
+    res.json(sessionOf(user))
+  } catch (error) {
+    fail(res, error.status || 500, error.message || 'Нашуд. Боз кӯшиш кунед')
+  }
 })
 
 app.post('/api/auth/supabase', async (req, res) => {

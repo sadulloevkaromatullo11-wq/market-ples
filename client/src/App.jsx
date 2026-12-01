@@ -83,7 +83,7 @@ function CheckMail() {
     <div className="app-frame page px-5 pt-16">
       <Mark />
       <h1 className="mt-5 text-3xl font-extrabold leading-none">Почтаро санҷед</h1>
-      <p className="mt-3 max-w-sm text-base text-muted">Рамз ба {pendingEmail} фиристода шуд. Онро аз нома нависед. То тасдиқи почта кабинет кушода намешавад.</p>
+      <p className="mt-3 max-w-sm text-base text-muted">Нома ба {pendingEmail} фиристода шуд. Агар дар нома пайванд бошад, онро кушоед. Агар рақам бошад, онро дар ин ҷо нависед.</p>
       <form onSubmit={confirm} className="mt-8 grid gap-3">
         <label className="text-sm font-bold">
           Рамз аз нома
@@ -102,9 +102,8 @@ function CheckMail() {
 }
 
 function Welcome() {
-  const { loginDemo, pendingEmail, signUpEmail } = useApp()
+  const { loginDemo, pendingEmail, sendEmailCode } = useApp()
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const enter = async (role) => {
@@ -118,7 +117,7 @@ function Welcome() {
     event.preventDefault()
     setBusy(true)
     setError('')
-    try { await signUpEmail(email, password) }
+    try { await sendEmailCode(email) }
     catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
@@ -136,11 +135,7 @@ function Welcome() {
           Почта
           <input className="mt-1" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@mail.com" />
         </label>
-        <label className="text-sm font-bold">
-          Рамзи ҳисоб
-          <input className="mt-1" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Рамзи ҳисоб" />
-        </label>
-        <button className="btn" disabled={busy}>Сабти ном</button>
+        <button className="btn" disabled={busy}>Рамзро фирист</button>
       </form>
       {error && <p className="mt-3 text-sm font-semibold text-sale">{error}</p>}
       <p className="mt-6 text-xs leading-relaxed text-muted">Дар Telegram воридшавӣ худкор аст. Ин ҷо барои санҷиш нақшро интихоб кунед.</p>

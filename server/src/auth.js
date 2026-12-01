@@ -67,6 +67,75 @@ export async function confirmSupabaseUser(accessToken) {
   return payload
 }
 
+function supabaseEnv() {
+  const url = (process.env.SUPABASE_URL || '').replace(/\/$/, '')
+  const key = process.env.SUPABASE_ANON_KEY || ''
+  if (!url || !key) {
+    const error = new Error('Пайвасти почта ҳанӯз танзим нашудааст')
+    error.status = 500
+    throw error
+  }
+  return { url, key }
+}
+
+function mailError(payload, status, kind) {
+  const code = String(payload?.error_code || payload?.code || '')
+  const message = String(payload?.msg || payload?.error_description || payload?.message || payload?.error || '')
+  const text = `${code} ${message}`
+  if (status === 429 || /rate|too many|only request this after|over_email/i.test(text)) {
+    return 'Бисёр нома фиристода шуд. Як дақиқа интизор шавед'
+  }
+  if (kind === 'verify') return 'Рамз нодуруст аст ё муҳлаташ гузашт'
+  if (/email/i.test(text)) return 'Почта нодуруст аст'
+  return 'Нашуд. Боз кӯшиш кунед'
+}
+
+export async function sendSupabaseEmailCode(email) {
+  const { url, key } = supabaseEnv()
+  const redirect = encodeURIComponent('https://www.marketplec.pp.ua')
+  let response
+  try {
+    response = await fetch(`${url}/auth/v1/otp?redirect_to=${redirect}`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, create_user: true }),
+    })
+  } catch {
+    const error = new Error('Ба хидмати почта пайванд нашуд')
+    error.status = 502
+    throw error
+  }
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({}))
+    const error = new Error(mailError(payload, response.status, 'send'))
+    error.status = response.status === 429 ? 429 : 400
+    throw error
+  }
+}
+
+export async function verifySupabaseEmailCode(email, token) {
+  const { url, key } = supabaseEnv()
+  let response
+  try {
+    response = await fetch(`${url}/auth/v1/verify`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, token, type: 'email' }),
+    })
+  } catch {
+    const error = new Error('Ба хидмати почта пайванд нашуд')
+    error.status = 502
+    throw error
+  }
+  const payload = await response.json().catch(() => ({}))
+  if (!response.ok || !payload?.access_token) {
+    const error = new Error(mailError(payload, response.status, 'verify'))
+    error.status = 400
+    throw error
+  }
+  return confirmSupabaseUser(payload.access_token)
+}
+
 export function verifyInitData(initData, botToken) {
   const params = new URLSearchParams(initData)
   const hash = params.get('hash')

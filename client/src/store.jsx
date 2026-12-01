@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api } from './api'
-import { authError } from './authText'
-import { emailConfirmed, requireSupabase, supabase } from './supabase'
+import { emailConfirmed, supabase } from './supabase'
 
 const PENDING_KEY = 'pendingEmail'
 const SENT_KEY = 'codeSentAt'
@@ -82,7 +81,7 @@ export function Provider({ children }) {
   }, [refreshCart])
 
   useEffect(() => {
-    let detach = () => {}
+    const bag = { detach: () => {}, sub: null, dead: false }
     ;(async () => {
       const webapp = await waitTelegram()
       const inside = !!(webapp && webapp.initData)
@@ -95,7 +94,7 @@ export function Provider({ children }) {
       if (inside && webapp.onEvent) {
         const onTheme = () => applyTheme(webapp.colorScheme || 'light')
         webapp.onEvent('themeChanged', onTheme)
-        detach = () => webapp.offEvent?.('themeChanged', onTheme)
+        bag.detach = () => webapp.offEvent?.('themeChanged', onTheme)
       }
       try {
         if (inside) {
@@ -129,8 +128,27 @@ export function Provider({ children }) {
       } finally {
         setReady(true)
       }
+      if (!inside && supabase && !bag.dead) {
+        const { data } = supabase.auth.onAuthStateChange((event, session) => {
+          if (event !== 'SIGNED_IN' && event !== 'INITIAL_SESSION') return
+          if (!session?.access_token || !emailConfirmed(session.user)) return
+          adopt(api('/auth/supabase', { method: 'POST', body: { accessToken: session.access_token } }))
+            .then(() => {
+              clearPendingStorage()
+              setPendingEmail('')
+              setCodeSentAt(0)
+            })
+            .catch(() => {})
+        })
+        bag.sub = data.subscription
+        if (bag.dead) bag.sub.unsubscribe()
+      }
     })()
-    return () => detach()
+    return () => {
+      bag.dead = true
+      bag.detach()
+      bag.sub?.unsubscribe()
+    }
   }, [adopt, applyTheme])
 
   const loginDemo = async (role) => {
@@ -140,80 +158,50 @@ export function Provider({ children }) {
     await adopt(await api('/auth/demo', { method: 'POST', body: { role } }))
   }
 
-  const signUpEmail = async (email, password) => {
-    try {
-      const address = email.trim().toLowerCase()
-      if (!address || !password) {
-        const error = new Error('Почта ва рамзи ҳисобро нависед')
-        error.tajik = true
-        throw error
-      }
-      const client = requireSupabase()
-      const { data, error } = await client.auth.signUp({ email: address, password })
-      if (error) throw error
-      if (!data?.session || !emailConfirmed(data.user)) {
-        const sentAt = Date.now()
-        rememberPending(address, sentAt)
-        setPendingEmail(address)
-        setCodeSentAt(sentAt)
-        return
-      }
-      await adopt(await api('/auth/supabase', { method: 'POST', body: { accessToken: data.session.access_token } }))
-      clearPendingStorage()
-      setPendingEmail('')
-      setCodeSentAt(0)
-    } catch (error) {
-      throw new Error(authError(error))
+  const sendEmailCode = async (email) => {
+    const address = email.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      const error = new Error('Почта нодуруст аст')
+      error.tajik = true
+      throw error
     }
+    await api('/auth/email/send', { method: 'POST', body: { email: address } })
+    const sentAt = Date.now()
+    rememberPending(address, sentAt)
+    setPendingEmail(address)
+    setCodeSentAt(sentAt)
   }
 
   const verifyEmailCode = async (token) => {
-    try {
-      const client = requireSupabase()
-      const email = pendingEmail || sessionStorage.getItem(PENDING_KEY) || ''
-      if (!email) {
-        const error = new Error('Аввал почтаро нависед')
-        error.tajik = true
-        throw error
-      }
-      if (!String(token || '').trim()) {
-        const error = new Error('Рамзро аз нома нависед')
-        error.tajik = true
-        throw error
-      }
-      const { data, error } = await client.auth.verifyOtp({ email, token: String(token).trim(), type: 'signup' })
-      if (error) throw error
-      if (!data?.session || !emailConfirmed(data.user)) {
-        const error = new Error('Почта ҳанӯз тасдиқ нашуд')
-        error.tajik = true
-        throw error
-      }
-      await adopt(await api('/auth/supabase', { method: 'POST', body: { accessToken: data.session.access_token } }))
-      clearPendingStorage()
-      setPendingEmail('')
-      setCodeSentAt(0)
-    } catch (error) {
-      throw new Error(authError(error))
+    const email = pendingEmail || sessionStorage.getItem(PENDING_KEY) || ''
+    const code = String(token || '').trim()
+    if (!email) {
+      const error = new Error('Аввал почтаро нависед')
+      error.tajik = true
+      throw error
     }
+    if (!code) {
+      const error = new Error('Рамзро аз нома нависед')
+      error.tajik = true
+      throw error
+    }
+    await adopt(await api('/auth/email/verify', { method: 'POST', body: { email, token: code } }))
+    clearPendingStorage()
+    setPendingEmail('')
+    setCodeSentAt(0)
   }
 
   const resendEmailCode = async () => {
-    try {
-      const client = requireSupabase()
-      const email = pendingEmail || sessionStorage.getItem(PENDING_KEY) || ''
-      if (!email) {
-        const error = new Error('Аввал почтаро нависед')
-        error.tajik = true
-        throw error
-      }
-      const { error } = await client.auth.resend({ type: 'signup', email })
-      if (error) throw error
-      const sentAt = Date.now()
-      rememberPending(email, sentAt)
-      setCodeSentAt(sentAt)
-    } catch (error) {
-      throw new Error(authError(error))
+    const email = pendingEmail || sessionStorage.getItem(PENDING_KEY) || ''
+    if (!email) {
+      const error = new Error('Аввал почтаро нависед')
+      error.tajik = true
+      throw error
     }
+    await api('/auth/email/send', { method: 'POST', body: { email } })
+    const sentAt = Date.now()
+    rememberPending(email, sentAt)
+    setCodeSentAt(sentAt)
   }
 
   const cancelEmailSignup = async () => {
@@ -252,7 +240,7 @@ export function Provider({ children }) {
   }
 
   return (
-    <Ctx.Provider value={{ user, setUser, vendor, setVendor, unread, ready, theme, setTheme, cartCount, refreshCart, refreshMe, toast, showToast, inTelegram, loginDemo, logout, pendingEmail, codeSentAt, signUpEmail, verifyEmailCode, resendEmailCode, cancelEmailSignup }}>
+    <Ctx.Provider value={{ user, setUser, vendor, setVendor, unread, ready, theme, setTheme, cartCount, refreshCart, refreshMe, toast, showToast, inTelegram, loginDemo, logout, pendingEmail, codeSentAt, sendEmailCode, verifyEmailCode, resendEmailCode, cancelEmailSignup }}>
       {children}
       {toast && <div className="toast">{toast}</div>}
     </Ctx.Provider>
