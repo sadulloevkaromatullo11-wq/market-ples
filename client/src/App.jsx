@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { BottomNav } from './components'
 import { useApp } from './store'
@@ -33,8 +33,78 @@ function Splash() {
   )
 }
 
+const RESEND_WAIT = 60
+
+function CheckMail() {
+  const { pendingEmail, codeSentAt, verifyEmailCode, resendEmailCode, cancelEmailSignup } = useApp()
+  const [code, setCode] = useState('')
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const wait = codeSentAt ? Math.max(0, RESEND_WAIT - Math.floor((now - codeSentAt) / 1000)) : 0
+
+  const confirm = async (event) => {
+    event.preventDefault()
+    if (!code.trim()) {
+      setError('Рамзро аз нома нависед')
+      return
+    }
+    setBusy(true)
+    setError('')
+    setInfo('')
+    try { await verifyEmailCode(code) }
+    catch (err) { setError(err.message) }
+    finally { setBusy(false) }
+  }
+
+  const resend = async () => {
+    if (wait > 0 || busy) return
+    setBusy(true)
+    setError('')
+    setInfo('')
+    try {
+      await resendEmailCode()
+      setInfo('Рамзи нав фиристода шуд')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="app-frame page px-5 pt-16">
+      <Mark />
+      <h1 className="mt-5 text-3xl font-extrabold leading-none">Почтаро санҷед</h1>
+      <p className="mt-3 max-w-sm text-base text-muted">Рамз ба {pendingEmail} фиристода шуд. Онро аз нома нависед. То тасдиқи почта кабинет кушода намешавад.</p>
+      <form onSubmit={confirm} className="mt-8 grid gap-3">
+        <label className="text-sm font-bold">
+          Рамз аз нома
+          <input className="mt-1" value={code} onChange={(event) => setCode(event.target.value)} autoComplete="one-time-code" aria-label="Рамз аз нома" placeholder="Рамз аз нома" />
+        </label>
+        <button className="btn" disabled={busy}>Тасдиқ</button>
+      </form>
+      <button className="btn secondary mt-3" type="button" disabled={busy || wait > 0} onClick={resend}>
+        {wait > 0 ? `Рамзро бори дигар фирист (${wait})` : 'Рамзро бори дигар фирист'}
+      </button>
+      <button className="btn ghost mt-3" type="button" disabled={busy} onClick={() => cancelEmailSignup()}>Ислоҳи почта</button>
+      {error && <p className="mt-3 text-sm font-semibold text-sale">{error}</p>}
+      {info && <p className="mt-3 text-sm font-semibold text-good">{info}</p>}
+    </div>
+  )
+}
+
 function Welcome() {
-  const { loginDemo } = useApp()
+  const { loginDemo, pendingEmail, signUpEmail } = useApp()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const enter = async (role) => {
@@ -44,6 +114,15 @@ function Welcome() {
     catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
+  const register = async (event) => {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try { await signUpEmail(email, password) }
+    catch (err) { setError(err.message) }
+    finally { setBusy(false) }
+  }
+  if (pendingEmail) return <CheckMail />
   return (
     <div className="app-frame page px-5 pt-16">
       <Mark />
@@ -52,13 +131,24 @@ function Welcome() {
       <div className="mt-6 flex gap-2 text-sm font-bold">
         {['Хӯрокворӣ', 'Либос', 'Техника'].map((item) => <span key={item} className="chip">{item}</span>)}
       </div>
-      <div className="mt-8 grid gap-3">
-        <button className="btn" disabled={busy} onClick={() => enter('buyer')}>Идома ҳамчун харидор</button>
-        <button className="btn secondary" disabled={busy} onClick={() => enter('vendor')}>Кабинети фурӯшанда</button>
-        <button className="btn ghost" disabled={busy} onClick={() => enter('admin')}>Панели админ</button>
-      </div>
+      <form onSubmit={register} className="mt-8 grid gap-3">
+        <label className="text-sm font-bold">
+          Почта
+          <input className="mt-1" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@mail.com" />
+        </label>
+        <label className="text-sm font-bold">
+          Рамзи ҳисоб
+          <input className="mt-1" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Рамзи ҳисоб" />
+        </label>
+        <button className="btn" disabled={busy}>Сабти ном</button>
+      </form>
       {error && <p className="mt-3 text-sm font-semibold text-sale">{error}</p>}
       <p className="mt-6 text-xs leading-relaxed text-muted">Дар Telegram воридшавӣ худкор аст. Ин ҷо барои санҷиш нақшро интихоб кунед.</p>
+      <div className="mt-3 grid gap-3">
+        <button className="btn secondary" disabled={busy} onClick={() => enter('buyer')}>Идома ҳамчун харидор</button>
+        <button className="btn ghost" disabled={busy} onClick={() => enter('vendor')}>Кабинети фурӯшанда</button>
+        <button className="btn ghost" disabled={busy} onClick={() => enter('admin')}>Панели админ</button>
+      </div>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import { db } from './db.js'
+import { emailConfirmed } from '../../shared/emailConfirmed.js'
 
 const secret = () => process.env.JWT_SECRET || 'dukon-dev-secret'
 
@@ -32,6 +33,38 @@ export function auth(req, res, next) {
   if (user.status === 'blocked') return res.status(403).json({ error: 'Ҳисоби шумо баста шудааст' })
   req.user = user
   next()
+}
+
+export async function confirmSupabaseUser(accessToken) {
+  const url = (process.env.SUPABASE_URL || '').replace(/\/$/, '')
+  const key = process.env.SUPABASE_ANON_KEY || ''
+  if (!url || !key) {
+    const error = new Error('Пайвасти почта ҳанӯз танзим нашудааст')
+    error.status = 500
+    throw error
+  }
+  let response
+  try {
+    response = await fetch(`${url}/auth/v1/user`, {
+      headers: { apikey: key, Authorization: `Bearer ${accessToken}` },
+    })
+  } catch {
+    const error = new Error('Ба хидмати почта пайванд нашуд')
+    error.status = 502
+    throw error
+  }
+  const payload = await response.json().catch(() => ({}))
+  if (!response.ok || !payload?.id) {
+    const error = new Error('Воридшавӣ тасдиқ нашуд. Боз кӯшиш кунед')
+    error.status = 401
+    throw error
+  }
+  if (!emailConfirmed(payload)) {
+    const error = new Error('Аввал почтаро тасдиқ кунед')
+    error.status = 403
+    throw error
+  }
+  return payload
 }
 
 export function verifyInitData(initData, botToken) {

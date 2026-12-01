@@ -6,7 +6,7 @@ import cors from 'cors'
 import multer from 'multer'
 import { loadEnv } from './env.js'
 import { db, flush, nextId, openDatabase, save, storeKind } from './db.js'
-import { auth, sign, verifyInitData } from './auth.js'
+import { auth, confirmSupabaseUser, sign, verifyInitData } from './auth.js'
 import { initQueue, notify, orderStatusCopy } from './notify.js'
 import { seedIfEmpty } from './seed.js'
 import { chargeCard, createPayment } from './payments.js'
@@ -350,6 +350,44 @@ app.get('/api/me', auth, (req, res) => {
   const payload = sessionOf(req.user)
   delete payload.token
   res.json(payload)
+})
+
+app.post('/api/auth/supabase', async (req, res) => {
+  const accessToken = String(req.body?.accessToken || '').trim()
+  if (!accessToken) return fail(res, 400, 'Сессия ёфт нашуд')
+  try {
+    const account = await confirmSupabaseUser(accessToken)
+    const email = String(account.email || '').trim().toLowerCase()
+    if (!email) return fail(res, 400, 'Почта ёфт нашуд')
+    let user = db.users.find((item) => item.supabaseId === account.id || item.email === email)
+    if (!user) {
+      const local = email.split('@')[0].replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+      user = {
+        id: nextId('user'),
+        telegramId: null,
+        supabaseId: account.id,
+        email,
+        firstName: (local || 'Корбар').slice(0, 40),
+        lastName: '',
+        username: '',
+        photo: '',
+        phone: '',
+        role: 'buyer',
+        status: 'active',
+        createdAt: new Date().toISOString(),
+      }
+      db.users.push(user)
+    } else {
+      user.supabaseId = account.id
+      user.email = email
+    }
+    if (user.status === 'blocked') return fail(res, 403, 'Ҳисоби шумо баста шудааст')
+    save()
+    res.json(sessionOf(user))
+  } catch (error) {
+    const message = String(error.message || '')
+    fail(res, error.status || 500, message && !/[A-Za-z]/.test(message) ? message : 'Нашуд. Боз кӯшиш кунед')
+  }
 })
 
 app.patch('/api/me', auth, (req, res) => {

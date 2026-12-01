@@ -1,5 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { api } from './api'
+import { authError } from './authText'
+import { emailConfirmed, requireSupabase, supabase } from './supabase'
+
+const PENDING_KEY = 'pendingEmail'
+const SENT_KEY = 'codeSentAt'
+
+function rememberPending(email, sentAt) {
+  sessionStorage.setItem(PENDING_KEY, email)
+  sessionStorage.setItem(SENT_KEY, String(sentAt))
+}
+
+function clearPendingStorage() {
+  sessionStorage.removeItem(PENDING_KEY)
+  sessionStorage.removeItem(SENT_KEY)
+}
 
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
@@ -25,6 +40,8 @@ export function Provider({ children }) {
   const [cartCount, setCartCount] = useState(0)
   const [toast, setToast] = useState(null)
   const [inTelegram, setInTelegram] = useState(false)
+  const [pendingEmail, setPendingEmail] = useState('')
+  const [codeSentAt, setCodeSentAt] = useState(0)
 
   const showToast = useCallback((text) => {
     setToast(text)
@@ -81,8 +98,32 @@ export function Provider({ children }) {
         detach = () => webapp.offEvent?.('themeChanged', onTheme)
       }
       try {
-        if (inside) await adopt(await api('/auth/telegram', { method: 'POST', body: { initData: webapp.initData } }))
-        else if (localStorage.getItem('token')) await adopt(await api('/me'), true)
+        if (inside) {
+          await adopt(await api('/auth/telegram', { method: 'POST', body: { initData: webapp.initData } }))
+          clearPendingStorage()
+          setPendingEmail('')
+          setCodeSentAt(0)
+        } else {
+          let confirmedSession = null
+          if (supabase) {
+            const { data } = await supabase.auth.getSession()
+            if (data.session?.user && emailConfirmed(data.session.user)) confirmedSession = data.session
+          }
+          if (confirmedSession) {
+            await adopt(await api('/auth/supabase', { method: 'POST', body: { accessToken: confirmedSession.access_token } }))
+            clearPendingStorage()
+            setPendingEmail('')
+            setCodeSentAt(0)
+          } else {
+            const pending = sessionStorage.getItem(PENDING_KEY) || ''
+            if (pending) {
+              setPendingEmail(pending)
+              setCodeSentAt(Number(sessionStorage.getItem(SENT_KEY) || 0))
+            } else if (localStorage.getItem('token')) {
+              await adopt(await api('/me'), true)
+            }
+          }
+        }
       } catch {
         localStorage.removeItem('token')
       } finally {
@@ -93,11 +134,104 @@ export function Provider({ children }) {
   }, [adopt, applyTheme])
 
   const loginDemo = async (role) => {
+    clearPendingStorage()
+    setPendingEmail('')
+    setCodeSentAt(0)
     await adopt(await api('/auth/demo', { method: 'POST', body: { role } }))
+  }
+
+  const signUpEmail = async (email, password) => {
+    try {
+      const address = email.trim().toLowerCase()
+      if (!address || !password) {
+        const error = new Error('Почта ва рамзи ҳисобро нависед')
+        error.tajik = true
+        throw error
+      }
+      const client = requireSupabase()
+      const { data, error } = await client.auth.signUp({ email: address, password })
+      if (error) throw error
+      if (!data?.session || !emailConfirmed(data.user)) {
+        const sentAt = Date.now()
+        rememberPending(address, sentAt)
+        setPendingEmail(address)
+        setCodeSentAt(sentAt)
+        return
+      }
+      await adopt(await api('/auth/supabase', { method: 'POST', body: { accessToken: data.session.access_token } }))
+      clearPendingStorage()
+      setPendingEmail('')
+      setCodeSentAt(0)
+    } catch (error) {
+      throw new Error(authError(error))
+    }
+  }
+
+  const verifyEmailCode = async (token) => {
+    try {
+      const client = requireSupabase()
+      const email = pendingEmail || sessionStorage.getItem(PENDING_KEY) || ''
+      if (!email) {
+        const error = new Error('Аввал почтаро нависед')
+        error.tajik = true
+        throw error
+      }
+      if (!String(token || '').trim()) {
+        const error = new Error('Рамзро аз нома нависед')
+        error.tajik = true
+        throw error
+      }
+      const { data, error } = await client.auth.verifyOtp({ email, token: String(token).trim(), type: 'signup' })
+      if (error) throw error
+      if (!data?.session || !emailConfirmed(data.user)) {
+        const error = new Error('Почта ҳанӯз тасдиқ нашуд')
+        error.tajik = true
+        throw error
+      }
+      await adopt(await api('/auth/supabase', { method: 'POST', body: { accessToken: data.session.access_token } }))
+      clearPendingStorage()
+      setPendingEmail('')
+      setCodeSentAt(0)
+    } catch (error) {
+      throw new Error(authError(error))
+    }
+  }
+
+  const resendEmailCode = async () => {
+    try {
+      const client = requireSupabase()
+      const email = pendingEmail || sessionStorage.getItem(PENDING_KEY) || ''
+      if (!email) {
+        const error = new Error('Аввал почтаро нависед')
+        error.tajik = true
+        throw error
+      }
+      const { error } = await client.auth.resend({ type: 'signup', email })
+      if (error) throw error
+      const sentAt = Date.now()
+      rememberPending(email, sentAt)
+      setCodeSentAt(sentAt)
+    } catch (error) {
+      throw new Error(authError(error))
+    }
+  }
+
+  const cancelEmailSignup = async () => {
+    clearPendingStorage()
+    setPendingEmail('')
+    setCodeSentAt(0)
+    await supabase?.auth.signOut().catch(() => {})
+    if (localStorage.getItem('token')) {
+      try { await adopt(await api('/me'), true) } catch { localStorage.removeItem('token') }
+    }
   }
 
   const logout = () => {
     localStorage.removeItem('token')
+    clearPendingStorage()
+    setPendingEmail('')
+    setCodeSentAt(0)
+    supabase?.auth.signOut().catch(() => {})
     setUser(null)
     setVendor(null)
     setUnread(0)
@@ -118,7 +252,7 @@ export function Provider({ children }) {
   }
 
   return (
-    <Ctx.Provider value={{ user, setUser, vendor, setVendor, unread, ready, theme, setTheme, cartCount, refreshCart, refreshMe, toast, showToast, inTelegram, loginDemo, logout }}>
+    <Ctx.Provider value={{ user, setUser, vendor, setVendor, unread, ready, theme, setTheme, cartCount, refreshCart, refreshMe, toast, showToast, inTelegram, loginDemo, logout, pendingEmail, codeSentAt, signUpEmail, verifyEmailCode, resendEmailCode, cancelEmailSignup }}>
       {children}
       {toast && <div className="toast">{toast}</div>}
     </Ctx.Provider>

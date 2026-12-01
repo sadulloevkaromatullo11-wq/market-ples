@@ -74,7 +74,7 @@ export default function Profile() {
           </div>
           <div className="min-w-0 flex-1">
             <div className="truncate text-lg font-extrabold">{name}</div>
-            <div className="text-sm text-white/80">{user.phone || 'Рақам нест'}</div>
+            <div className="text-sm text-white/80">{user.phone || user.email || 'Рақам нест'}</div>
           </div>
           <Link to="/notifications" className="prof-icon" aria-label="Огоҳӣ">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 9a6 6 0 1 1 12 0c0 7 2 7 2 9H4c0-2 2-2 2-9Zm4 11a2 2 0 0 0 4 0" /></svg>
