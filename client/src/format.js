@@ -1,6 +1,8 @@
+import { apiRoot } from './api'
+
 export function mediaUrl(src) {
   if (!src || /^(https?:|data:|blob:)/i.test(src)) return src
-  const root = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+  const root = apiRoot()
   return `${root}${src.startsWith('/') ? src : `/${src}`}`
 }
 

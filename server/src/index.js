@@ -37,8 +37,20 @@ const upload = multer({
 })
 
 const app = express()
-const origins = (process.env.CLIENT_ORIGIN || '').split(',').map((item) => item.trim()).filter(Boolean)
-app.use(cors(origins.length ? { origin: origins } : undefined))
+const origins = new Set([
+  ...(process.env.CLIENT_ORIGIN || '').split(',').map((item) => item.trim()).filter(Boolean),
+  'https://marketplec.pp.ua',
+  'https://www.marketplec.pp.ua',
+  'https://market-ples-gjzt.vercel.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+])
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || origin === 'null' || origins.has(origin)) return callback(null, true)
+    return callback(null, false)
+  },
+}))
 app.use(express.json({ limit: '2mb' }))
 app.use('/uploads', express.static(uploadDir))
 
