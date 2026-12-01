@@ -4,7 +4,7 @@ const BY_CODE = {
   email_address_invalid: 'Почта нодуруст аст',
   validation_failed: 'Маълумот нодуруст аст',
   weak_password: 'Рамзи ҳисоб хеле кӯтоҳ аст',
-  over_email_send_rate_limit: 'Бисёр нома фиристода шуд. Як дақиқа интизор шавед',
+  over_email_send_rate_limit: 'Нома аллакай дар қуттӣ аст. Онро кушоед.',
   over_request_rate_limit: 'Бисёр кӯшиш шуд. Каме интизор шавед',
   otp_expired: 'Рамз нодуруст аст ё муҳлаташ гузашт',
   otp_disabled: 'Тасдиқ бо рамз ҳоло хомӯш аст',
@@ -26,7 +26,7 @@ export function authError(error) {
   if (/password/i.test(message)) return 'Рамзи ҳисоб хеле кӯтоҳ аст'
   if (/email/i.test(message) && /invalid|valid/i.test(message)) return 'Почта нодуруст аст'
   if (/token|otp|expired/i.test(message)) return 'Рамз нодуруст аст ё муҳлаташ гузашт'
-  if (/rate limit|only request this after|security purposes|too many/i.test(message)) return 'Каме интизор шавед ва боз фиристед'
+  if (/rate limit|only request this after|security purposes|too many/i.test(message)) return 'Нома аллакай дар қуттӣ аст. Онро кушоед.'
   if (/fetch|network/i.test(message)) return 'Пайванд нашуд. Интернет ро санҷед'
   return 'Нашуд. Боз кӯшиш кунед'
 }

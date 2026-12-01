@@ -368,8 +368,8 @@ app.post('/api/auth/email/send', async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(res, 400, 'Почта нодуруст аст')
   try {
-    await sendSupabaseEmailCode(email)
-    res.json({ ok: true })
+    const result = await sendSupabaseEmailCode(email)
+    res.json({ ok: true, alreadySent: Boolean(result?.alreadySent) })
   } catch (error) {
     fail(res, error.status || 500, error.message || 'Нашуд. Боз кӯшиш кунед')
   }

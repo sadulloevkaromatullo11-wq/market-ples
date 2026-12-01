@@ -70,8 +70,8 @@ function CheckMail() {
     setError('')
     setInfo('')
     try {
-      await resendEmailCode()
-      setInfo('Рамзи нав фиристода шуд')
+      const data = await resendEmailCode()
+      setInfo(data?.alreadySent ? 'Нома аллакай дар қуттӣ аст. Онро кушоед.' : 'Рамзи нав фиристода шуд')
     } catch (err) {
       setError(err.message)
     } finally {

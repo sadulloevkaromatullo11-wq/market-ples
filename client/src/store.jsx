@@ -165,11 +165,18 @@ export function Provider({ children }) {
       error.tajik = true
       throw error
     }
-    await api('/auth/email/send', { method: 'POST', body: { email: address } })
+    let data
+    try {
+      data = await api('/auth/email/send', { method: 'POST', body: { email: address } })
+    } catch (error) {
+      if (!/нома фиристода|аллакай дар қуттӣ|интизор шавед/i.test(error.message)) throw error
+      data = { alreadySent: true }
+    }
     const sentAt = Date.now()
     rememberPending(address, sentAt)
     setPendingEmail(address)
     setCodeSentAt(sentAt)
+    return data
   }
 
   const verifyEmailCode = async (token) => {
@@ -198,10 +205,18 @@ export function Provider({ children }) {
       error.tajik = true
       throw error
     }
-    await api('/auth/email/send', { method: 'POST', body: { email } })
+    let data
+    try {
+      data = await api('/auth/email/send', { method: 'POST', body: { email } })
+    } catch (error) {
+      if (!/нома фиристода|аллакай дар қуттӣ|интизор шавед/i.test(error.message)) throw error
+      data = { alreadySent: true }
+    }
+    if (data?.alreadySent) return data
     const sentAt = Date.now()
     rememberPending(email, sentAt)
     setCodeSentAt(sentAt)
+    return data
   }
 
   const cancelEmailSignup = async () => {

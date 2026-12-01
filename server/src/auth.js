@@ -78,15 +78,19 @@ function supabaseEnv() {
   return { url, key }
 }
 
-function mailError(payload, status, kind) {
+function mailText(payload) {
   const code = String(payload?.error_code || payload?.code || '')
   const message = String(payload?.msg || payload?.error_description || payload?.message || payload?.error || '')
-  const text = `${code} ${message}`
-  if (status === 429 || /rate|too many|only request this after|over_email/i.test(text)) {
-    return 'Бисёр нома фиристода шуд. Як дақиқа интизор шавед'
-  }
+  return `${code} ${message}`
+}
+
+function isMailLimit(payload, status) {
+  return status === 429 || /rate|too many|only request this after|over_email/i.test(mailText(payload))
+}
+
+function mailError(payload, status, kind) {
   if (kind === 'verify') return 'Рамз нодуруст аст ё муҳлаташ гузашт'
-  if (/email/i.test(text)) return 'Почта нодуруст аст'
+  if (/email/i.test(mailText(payload))) return 'Почта нодуруст аст'
   return 'Нашуд. Боз кӯшиш кунед'
 }
 
@@ -107,10 +111,12 @@ export async function sendSupabaseEmailCode(email) {
   }
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}))
+    if (isMailLimit(payload, response.status)) return { alreadySent: true }
     const error = new Error(mailError(payload, response.status, 'send'))
-    error.status = response.status === 429 ? 429 : 400
+    error.status = 400
     throw error
   }
+  return { alreadySent: false }
 }
 
 export async function verifySupabaseEmailCode(email, token) {
