@@ -17,9 +17,9 @@ function DevicesArt() {
       <rect x="8" y="28" width="78" height="52" rx="8" fill="#ff8a3d" />
       <rect x="14" y="34" width="66" height="36" rx="4" fill="#ffe7c2" />
       <rect x="36" y="80" width="22" height="6" rx="2" fill="#ff8a3d" />
-      <rect x="96" y="18" width="72" height="46" rx="6" fill="#2f7bff" />
+      <rect x="96" y="18" width="72" height="46" rx="6" fill="#00a2ff" />
       <rect x="102" y="24" width="60" height="34" rx="3" fill="#d7e8ff" />
-      <rect x="118" y="66" width="28" height="5" rx="2" fill="#2f7bff" />
+      <rect x="118" y="66" width="28" height="5" rx="2" fill="#00a2ff" />
       <rect x="70" y="70" width="46" height="34" rx="8" fill="#16325c" />
       <circle cx="93" cy="84" r="6" fill="#ffd36a" />
     </svg>

@@ -101,7 +101,7 @@ function CartArt() {
       <circle cx="154" cy="132" r="10" fill="#9aafc4" />
       <circle cx="92" cy="132" r="4" fill="#fff" />
       <circle cx="154" cy="132" r="4" fill="#fff" />
-      <rect x="78" y="48" width="42" height="52" rx="8" fill="#2f7bff" />
+      <rect x="78" y="48" width="42" height="52" rx="8" fill="#00a2ff" />
       <path d="M90 48c0-10 18-10 18 0" fill="none" stroke="#fff" strokeWidth="3" />
       <rect x="112" y="40" width="46" height="60" rx="8" fill="#16325c" />
       <path d="M126 40c0-12 20-12 20 0" fill="none" stroke="#fff" strokeWidth="3" />

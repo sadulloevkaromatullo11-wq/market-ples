@@ -212,7 +212,7 @@ function UserMark() {
 function BagArt() {
   return (
     <svg viewBox="0 0 120 90" className="wallet-art" aria-hidden="true">
-      <ellipse cx="78" cy="46" rx="34" ry="26" fill="#2f7bff" />
+      <ellipse cx="78" cy="46" rx="34" ry="26" fill="#00a2ff" />
       <path d="M58 46c0-16 40-16 40 0" fill="none" stroke="#9ec4ff" strokeWidth="4" />
       <circle cx="78" cy="50" r="8" fill="#fff" />
       <circle cx="96" cy="18" r="6" fill="#ffd36a" />
@@ -225,16 +225,16 @@ function BagArt() {
 function StallArt() {
   return (
     <svg viewBox="0 0 110 80" className="h-16 w-24 shrink-0" aria-hidden="true">
-      <path d="M18 34h74l-8 10H26L18 34z" fill="#2f7bff" />
+      <path d="M18 34h74l-8 10H26L18 34z" fill="#00a2ff" />
       <path d="M28 44h54v22H28z" fill="#d7e6ff" />
-      <path d="M46 50h18v16H46z" fill="#2f7bff" />
+      <path d="M46 50h18v16H46z" fill="#00a2ff" />
       <circle cx="78" cy="58" r="6" fill="#ffd36a" />
     </svg>
   )
 }
 
 function BagMini() {
-  return <span className="tile-ico bag"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f7bff" strokeWidth="1.8"><path d="M6 8h12l-1 12H7L6 8Zm3 0a3 3 0 0 1 6 0" /></svg></span>
+  return <span className="tile-ico bag"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00a2ff" strokeWidth="1.8"><path d="M6 8h12l-1 12H7L6 8Zm3 0a3 3 0 0 1 6 0" /></svg></span>
 }
 function HeartMini() {
   return <span className="tile-ico heart"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ff3b5c"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" /></svg></span>

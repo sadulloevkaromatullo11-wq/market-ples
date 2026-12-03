@@ -33,7 +33,7 @@ function TravelArt() {
 function BagsArt() {
   return (
     <svg viewBox="0 0 120 110" className="h-[92px] w-[100px]" aria-hidden="true">
-      <path d="M28 48h34l-4 48H32L28 48z" fill="#2f7bff" />
+      <path d="M28 48h34l-4 48H32L28 48z" fill="#00a2ff" />
       <path d="M38 48c0-8 14-8 14 0" fill="none" stroke="#fff" strokeWidth="3" />
       <path d="M58 42h36l-4 56H62L58 42z" fill="#16325c" />
       <path d="M70 42c0-9 16-9 16 0" fill="none" stroke="#fff" strokeWidth="3" />

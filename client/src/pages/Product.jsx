@@ -82,7 +82,7 @@ export default function Product() {
         </button>
         <Link to="/cart" className="relative" aria-label="Сабад">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6.5 9h11l-.8 10.2a1 1 0 0 1-1 .8H8.3a1 1 0 0 1-1-.8L6.5 9Zm2.2 0 1.2-3h4.2l1.2 3" /></svg>
-          {cartCount > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#2f7bff] px-1 text-[9px] font-extrabold text-white">{cartCount}</span>}
+          {cartCount > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#00a2ff] px-1 text-[9px] font-extrabold text-white">{cartCount}</span>}
         </Link>
       </header>
       <div className="product-layout">
@@ -98,10 +98,10 @@ export default function Product() {
         <div className="flex items-start gap-3">
           <h1 className="min-w-0 flex-1 text-[18px] font-extrabold leading-snug">{product.name}</h1>
           <button type="button" className="product-tool" aria-label="Дӯстдошта" onClick={() => toggleFav(product.id)}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill={liked ? '#2f7bff' : 'none'} stroke="#2f7bff" strokeWidth="1.8"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" /></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill={liked ? '#00a2ff' : 'none'} stroke="#00a2ff" strokeWidth="1.8"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" /></svg>
           </button>
           <button type="button" className="product-tool" aria-label="Мубодила" onClick={share}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2f7bff" strokeWidth="1.8"><path d="M12 4v10M8 8l4-4 4 4M6 14v4a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00a2ff" strokeWidth="1.8"><path d="M12 4v10M8 8l4-4 4 4M6 14v4a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-4" /></svg>
           </button>
         </div>
         <div className="mt-3 text-sm">

@@ -7,7 +7,7 @@ import { useApp } from './store'
 export function Photo({ src, emoji, hue = '#c44914', alt = '', className = '' }) {
   const [failed, setFailed] = useState(false)
   return (
-    <div className={`relative overflow-hidden bg-line ${className}`} style={{ background: `linear-gradient(160deg, ${hue}, #2a2118)` }}>
+    <div className={`relative overflow-hidden bg-line ${className}`} style={{ background: `linear-gradient(160deg, ${hue}, #0b132b)` }}>
       {src && !failed ? (
         <img src={mediaUrl(src)} alt={alt} referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" onError={() => setFailed(true)} />
       ) : (
@@ -47,7 +47,7 @@ export function MarketCard({ product, action }) {
           {off > 0 && <span className="absolute left-2 top-2 rounded-lg bg-[#ff2d2d] px-1.5 py-0.5 text-[11px] font-extrabold text-white">-{off}%</span>}
         </div>
         <div className="px-0.5 pt-2">
-          <div className="text-[18px] font-extrabold leading-none text-[#2f7bff]">{money(effective(product))}</div>
+          <div className="text-[18px] font-extrabold leading-none text-[#00a2ff]">{money(effective(product))}</div>
           {off > 0 && <span className="text-xs text-muted line-through">{money(product.price)}</span>}
           <div className="mt-1 line-clamp-2 text-[13px] font-semibold leading-snug">{product.name}</div>
           <div className="mt-1 text-[11px] font-bold text-muted">✓ {product.sold || 0} фурӯхта шуд</div>

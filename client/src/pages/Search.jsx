@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom'
 
 const HISTORY = 'dukon-search'
 const platforms = [
-  { id: 'opt', name: 'Опт', color: '#ff7a18', mark: 'О' },
-  { id: 'bozor', name: 'Бозор', color: '#e11d48', mark: 'Б' },
-  { id: 'shop', name: 'Дӯкон', color: '#16a34a', mark: 'Д' },
-  { id: 'dukon', name: 'Дукон', color: '#2f7bff', mark: 'Д' },
+  { id: 'opt', name: 'Опт', color: '#00a2ff', mark: 'О' },
+  { id: 'bozor', name: 'Бозор', color: '#0b132b', mark: 'Б' },
+  { id: 'shop', name: 'Дӯкон', color: '#0f9d58', mark: 'Д' },
+  { id: 'dukon', name: 'Дукон', color: '#0072d6', mark: 'Д' },
 ]
 
 function readHistory() {
@@ -77,8 +77,8 @@ function BagsMark() {
   return (
     <svg viewBox="0 0 90 80" className="h-16 w-20 shrink-0" aria-hidden="true">
       <rect x="8" y="28" width="34" height="40" rx="8" fill="#dbeafe" />
-      <path d="M18 28c0-8 14-8 14 0" fill="none" stroke="#2f7bff" strokeWidth="3" />
-      <rect x="36" y="18" width="40" height="50" rx="8" fill="#2f7bff" />
+      <path d="M18 28c0-8 14-8 14 0" fill="none" stroke="#00a2ff" strokeWidth="3" />
+      <rect x="36" y="18" width="40" height="50" rx="8" fill="#00a2ff" />
       <path d="M48 18c0-9 16-9 16 0" fill="none" stroke="#fff" strokeWidth="3" />
       <circle cx="56" cy="44" r="5" fill="#ffd36a" />
     </svg>
