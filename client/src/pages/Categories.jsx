@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { ThemeSwitch } from '../components'
 
 const tiles = [
   { name: 'Электроника', to: '/category/3', emoji: '⌚' },
@@ -37,6 +38,7 @@ export default function Categories() {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 5 8 12l7 7" /></svg>
         </button>
         <h1>Категория</h1>
+        <ThemeSwitch />
       </header>
       <form className="cats-search" onSubmit={(event) => event.preventDefault()}>
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ҷустуҷӯи категория" aria-label="Ҷустуҷӯи категория" />

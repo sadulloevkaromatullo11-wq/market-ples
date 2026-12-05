@@ -1,8 +1,72 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { discountPercent, effective, mediaUrl, money, STATUS } from './format'
 import { toggleFav, useFavs } from './favs'
 import { useApp } from './store'
+
+export function GlassTrack({ tag = 'div', className, activeKey, children }) {
+  const Tag = tag
+  const rootRef = useRef(null)
+  const pillRef = useRef(null)
+  const jumped = useRef(false)
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    const pill = pillRef.current
+    if (!root || !pill) return
+    const place = (instant) => {
+      const item = root.querySelector('[data-on="true"]')
+      if (!item) return
+      if (instant) pill.style.transition = 'none'
+      pill.style.width = `${item.offsetWidth}px`
+      pill.style.height = `${item.offsetHeight}px`
+      pill.style.transform = `translate(${item.offsetLeft}px, ${item.offsetTop}px)`
+      if (instant) {
+        pill.getBoundingClientRect()
+        pill.style.transition = ''
+      }
+    }
+    place(!jumped.current)
+    jumped.current = true
+    const observer = new ResizeObserver(() => place(false))
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [activeKey])
+  return (
+    <Tag ref={rootRef} className={className}>
+      <span ref={pillRef} className="glass-pill" aria-hidden="true" />
+      {children}
+    </Tag>
+  )
+}
+
+export function ThemeSwitch() {
+  const { theme, setTheme } = useApp()
+  const night = theme === 'dark'
+  return (
+    <button
+      type="button"
+      className={`day-switch ${night ? 'day-switch--night' : ''}`}
+      aria-pressed={night}
+      aria-label={night ? 'Шабона' : 'Рӯзона'}
+      onClick={() => setTheme(night ? 'light' : 'dark')}
+    >
+      <span className="day-switch__knob">
+        {night ? (
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#7d8da6" d="M15.2 3.1a8.4 8.4 0 1 0 5.7 14.4A8.2 8.2 0 0 1 15.2 3.1Z" />
+          </svg>
+        ) : (
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.6" fill="#f2b427" />
+            <g stroke="#f2b427" strokeWidth="2" strokeLinecap="round">
+              <path d="M12 2.4v2.4M12 19.2v2.4M2.4 12h2.4M19.2 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7" />
+            </g>
+          </svg>
+        )}
+      </span>
+    </button>
+  )
+}
 
 export function Photo({ src, emoji, hue = '#c44914', alt = '', className = '' }) {
   const [failed, setFailed] = useState(false)
@@ -47,7 +111,7 @@ export function MarketCard({ product, action }) {
           {off > 0 && <span className="absolute left-2 top-2 rounded-lg bg-[#ff2d2d] px-1.5 py-0.5 text-[11px] font-extrabold text-white">-{off}%</span>}
         </div>
         <div className="px-0.5 pt-2">
-          <div className="text-[18px] font-extrabold leading-none text-[#00a2ff]">{money(effective(product))}</div>
+          <div className="text-[18px] font-extrabold leading-none text-brand">{money(effective(product))}</div>
           {off > 0 && <span className="text-xs text-muted line-through">{money(product.price)}</span>}
           <div className="mt-1 line-clamp-2 text-[13px] font-semibold leading-snug">{product.name}</div>
           <div className="mt-1 text-[11px] font-bold text-muted">✓ {product.sold || 0} фурӯхта шуд</div>
@@ -125,9 +189,9 @@ export function CityMap({ value, onChange }) {
   return (
     <div>
       <div className="mb-2 text-sm font-bold">Харитаи Душанбе</div>
-      <div className="relative grid grid-cols-2 gap-2 rounded-3xl bg-[#d5efe3] p-2 dark:bg-[#1a2b24]">
-        <div className="pointer-events-none absolute inset-y-3 left-1/2 w-1.5 -translate-x-1/2 rounded-full bg-[#f4f0e8]/80" />
-        <div className="pointer-events-none absolute inset-x-3 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[#f4f0e8]/80" />
+      <div className="relative grid grid-cols-2 gap-2 rounded-3xl border border-white/80 bg-[#d7f3ff]/80 p-2 backdrop-blur dark:border-white/10 dark:bg-[#0c3348]">
+        <div className="pointer-events-none absolute inset-y-3 left-1/2 w-1.5 -translate-x-1/2 rounded-full bg-white/70" />
+        <div className="pointer-events-none absolute inset-x-3 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-white/70" />
         {DISTRICTS.map((district) => (
           <button
             key={district.id}
@@ -197,25 +261,26 @@ export function BottomNav() {
   const market = !adminMode && !vendorMode
   if (market) {
     return (
-      <nav className="dock">
+      <GlassTrack tag="nav" className="dock" activeKey={pathname}>
         {items.map(([to, label, icon]) => {
           const active = activeFor(to)
           return (
-            <Link key={to} to={to} className={`dock-link ${active ? 'active' : ''}`} aria-label={label}>
+            <Link key={to} to={to} data-on={active} className={`dock-link ${active ? 'active' : ''}`} aria-label={label}>
               <span className="bubble"><NavIcon name={icon} filled={active && ['home', 'basket', 'heart', 'user'].includes(icon)} /></span>
               {to === '/catalog' && <span className="absolute right-1 top-0 rounded-full bg-[#ff2d2d] px-1 text-[8px] font-extrabold leading-3 text-white">NEW</span>}
               {to === '/cart' && cartCount > 0 && <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff2d2d] px-1 text-[9px] font-extrabold text-white">{cartCount}</span>}
             </Link>
           )
         })}
-      </nav>
+      </GlassTrack>
     )
   }
   return (
-    <nav className="bottom-nav">
+    <GlassTrack tag="nav" className="bottom-nav" activeKey={pathname}>
       {items.map(([to, label, icon]) => {
+        const active = activeFor(to)
         return (
-          <Link key={to} to={to} className={`nav-link ${activeFor(to) ? 'active' : ''}`}>
+          <Link key={to} to={to} data-on={active} className={`nav-link ${active ? 'active' : ''}`}>
             <span className="relative">
               <NavIcon name={icon} />
               {to === '/cart' && cartCount > 0 && (
@@ -226,20 +291,23 @@ export function BottomNav() {
           </Link>
         )
       })}
-    </nav>
+    </GlassTrack>
   )
 }
 
 export function PageHead({ title, back, action }) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-bg/90 px-3 backdrop-blur">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-white/70 bg-[color:var(--glass)] px-3 backdrop-blur-md">
       {back ? (
         <button type="button" onClick={back} className="grid h-10 w-10 place-items-center rounded-full bg-surface" aria-label="Бозгашт">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 5 8 12l7 7" /></svg>
         </button>
       ) : <span className="w-2" />}
       <h1 className="truncate text-lg font-extrabold">{title}</h1>
-      <div className="ml-auto">{action}</div>
+      <div className="ml-auto flex items-center gap-2">
+        <ThemeSwitch />
+        {action}
+      </div>
     </header>
   )
 }

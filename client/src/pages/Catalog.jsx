@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Empty, MarketCard, PageHead, ProductCard, Sheet } from '../components'
+import { Empty, GlassTrack, MarketCard, PageHead, ProductCard, Sheet, ThemeSwitch } from '../components'
 import { api } from '../api'
 import { useApp } from '../store'
 
@@ -14,14 +14,14 @@ const sorts = [
 function DevicesArt() {
   return (
     <svg viewBox="0 0 180 120" className="h-[108px] w-[160px]" aria-hidden="true">
-      <rect x="8" y="28" width="78" height="52" rx="8" fill="#ff8a3d" />
-      <rect x="14" y="34" width="66" height="36" rx="4" fill="#ffe7c2" />
-      <rect x="36" y="80" width="22" height="6" rx="2" fill="#ff8a3d" />
-      <rect x="96" y="18" width="72" height="46" rx="6" fill="#00a2ff" />
-      <rect x="102" y="24" width="60" height="34" rx="3" fill="#d7e8ff" />
-      <rect x="118" y="66" width="28" height="5" rx="2" fill="#00a2ff" />
-      <rect x="70" y="70" width="46" height="34" rx="8" fill="#16325c" />
-      <circle cx="93" cy="84" r="6" fill="#ffd36a" />
+      <rect x="8" y="28" width="78" height="52" rx="8" fill="#7ec8ff" />
+      <rect x="14" y="34" width="66" height="36" rx="4" fill="#f4fcff" />
+      <rect x="36" y="80" width="22" height="6" rx="2" fill="#49b8e8" />
+      <rect x="96" y="18" width="72" height="46" rx="6" fill="#1aa0dc" />
+      <rect x="102" y="24" width="60" height="34" rx="3" fill="#e7f7ff" />
+      <rect x="118" y="66" width="28" height="5" rx="2" fill="#1aa0dc" />
+      <rect x="70" y="70" width="46" height="34" rx="8" fill="#0e4d73" />
+      <circle cx="93" cy="84" r="6" fill="#d7f4ff" />
     </svg>
   )
 }
@@ -76,7 +76,10 @@ function Market() {
           <div className="market-brand">ОПТ</div>
           <div className="market-sub">Нархи яклухт</div>
         </div>
-        <DevicesArt />
+        <div className="market-side">
+          <ThemeSwitch />
+          <DevicesArt />
+        </div>
       </div>
       <form className="market-search" onSubmit={search}>
         <span className="grid h-9 w-9 place-items-center text-[#98a2b3]" aria-hidden="true">
@@ -89,18 +92,18 @@ function Market() {
         </button>
       </form>
 
-      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4">
+      <GlassTrack className="source-row no-scrollbar mt-3 flex gap-2 overflow-x-auto px-4" activeKey={source}>
         {[
           ['opt', 'Опт'],
           ['bozor', 'Бозор'],
           ['shop', 'Дӯкон'],
         ].map(([id, label]) => (
-          <button key={id} type="button" className={`source-pill ${source === id ? 'on' : ''}`} onClick={() => setSource(id)}>
+          <button key={id} type="button" data-on={source === id} className={`source-pill ${source === id ? 'on' : ''}`} onClick={() => setSource(id)}>
             {id === 'opt' && <span className="source-mark">О</span>}
             {label}
           </button>
         ))}
-      </div>
+      </GlassTrack>
 
       <div className="no-scrollbar mt-3 flex gap-4 overflow-x-auto px-4">
         {chips.map((item) => (

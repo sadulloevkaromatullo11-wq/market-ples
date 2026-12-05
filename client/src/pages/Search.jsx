@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
+
 import { useNavigate } from 'react-router-dom'
+import { ThemeSwitch } from '../components'
 
 const HISTORY = 'dukon-search'
 const platforms = [
-  { id: 'opt', name: 'Опт', color: '#00a2ff', mark: 'О' },
-  { id: 'bozor', name: 'Бозор', color: '#0b132b', mark: 'Б' },
-  { id: 'shop', name: 'Дӯкон', color: '#0f9d58', mark: 'Д' },
-  { id: 'dukon', name: 'Дукон', color: '#0072d6', mark: 'Д' },
+  { id: 'opt', name: 'Опт', color: '#49c4ee', mark: 'О' },
+  { id: 'bozor', name: 'Бозор', color: '#0e4d73', mark: 'Б' },
+  { id: 'shop', name: 'Дӯкон', color: '#1688be', mark: 'Д' },
+  { id: 'dukon', name: 'Дукон', color: '#1496d4', mark: 'Д' },
 ]
 
 function readHistory() {
@@ -43,6 +45,7 @@ export default function Search() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         )}
+        <ThemeSwitch />
       </form>
 
       <div className="search-banner">

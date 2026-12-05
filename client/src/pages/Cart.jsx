@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MarketCard, PageHead, Photo, Qty } from '../components'
+import LiquidGlassButtons from '../liquid/LiquidGlassButtons.js'
 import { api } from '../api'
 import { money, variantText } from '../format'
 import { useApp } from '../store'
@@ -82,7 +83,7 @@ export default function Cart() {
         <div className="mt-3 flex items-center justify-between text-lg font-extrabold">
           <span>Ҷамъ</span><span>{money(cart.total)}</span>
         </div>
-        <button className="btn mt-4" onClick={() => { sessionStorage.removeItem('buynow'); navigate('/checkout') }}>Ба фармоиш</button>
+        <LiquidGlassButtons label="Ба фармоиш" icon="none" padding="14px 22px" onTap={() => { sessionStorage.removeItem('buynow'); navigate('/checkout') }} style={{ width: '100%', marginTop: 16 }} />
       </div>
     </div>
   )

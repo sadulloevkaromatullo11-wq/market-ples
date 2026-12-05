@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rivo · A calm workspace for the week</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true"></span>
+      Rivo
+    </a>
+    <nav class="nav" aria-label="Main">
+      <span class="nav__pill" aria-hidden="true"></span>
+      <a class="nav__link nav__link--on" href="#product" aria-current="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>
+        Product
+      </a>
+      <a class="nav__link" href="#pricing">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+        Pricing
+      </a>
+      <a class="nav__link" href="#customers">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 1a2.5 2.5 0 1 0-2.5-2.5A2.5 2.5 0 0 0 16 12ZM3.5 19a4.5 4.5 0 0 1 9 0M13 19a3.8 3.8 0 0 1 7.5 0"/></svg>
+        Customers
+      </a>
+      <a class="nav__link" href="#changelog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
+        Changelog
+      </a>
+    </nav>
+    <div class="top__actions">
+      <button class="theme" type="button" aria-pressed="false" aria-label="Dark mode">
+        <span class="theme__knob" aria-hidden="true"></span>
+      </button>
+      <button class="text-btn" type="button" data-open="signin">Sign in</button>
+      <a class="btn btn--solid" href="#pricing">Start for free</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <a class="chip" href="#changelog">
+        <span>New</span>
+        A Thursday note that reads the whole week in five minutes
+      </a>
+      <h1>The quiet workspace that took the place of our meetings.</h1>
+      <p class="hero__lead">Updates, decisions and notes gather in one calm room. The team stays aligned without a standing call.</p>
+      <div class="hero__actions">
+        <button class="btn btn--ghost" type="button" data-open="demo">Book a demo</button>
+        <a class="btn btn--solid" href="#pricing">Start for free <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="hero__note">Free for teams up to 8 · No card needed</p>
+
+      <div class="week">
+        <div class="week__tabs" role="tablist" aria-label="Week preview">
+          <span class="week__pill" aria-hidden="true"></span>
+          <button class="week__tab week__tab--on" type="button" role="tab" aria-selected="true" data-week="digest">Digest</button>
+          <button class="week__tab" type="button" role="tab" aria-selected="false" data-week="updates">Updates</button>
+          <button class="week__tab" type="button" role="tab" aria-selected="false" data-week="decisions">Decisions</button>
+          <button class="week__tab" type="button" role="tab" aria-selected="false" data-week="docs">Docs</button>
+        </div>
+        <div class="week__body">
+          <article class="week__panel" data-panel="digest">
+            <h2>This week</h2>
+            <ul>
+              <li><b>Maya</b> Checkout passed QA. The ship date still holds.</li>
+              <li><b>Theo</b> Search is on the new index. The slow tail dropped sharply.</li>
+              <li><b>Jonas</b> The pricing test slipped. It rolls back on Friday.</li>
+            </ul>
+          </article>
+          <article class="week__panel" data-panel="updates" hidden>
+            <h2>Updates</h2>
+            <ul>
+              <li><b>Product</b> Mobile nav is ready for comments until Wednesday.</li>
+              <li><b>Platform</b> Three tasks shipped, one moved, none blocked.</li>
+              <li><b>Design</b> The empty state is in review.</li>
+            </ul>
+          </article>
+          <article class="week__panel" data-panel="decisions" hidden>
+            <h2>Decisions</h2>
+            <ul>
+              <li><b>Growth</b> Keep the monthly price. Revisit the annual default Friday.</li>
+              <li><b>Finance</b> Waiting on the seat count before the reply.</li>
+            </ul>
+          </article>
+          <article class="week__panel" data-panel="docs" hidden>
+            <h2>Docs</h2>
+            <ul>
+              <li><b>Platform guide</b> Updated today. Three sections still lag the plan.</li>
+              <li><b>Launch note</b> Untouched since the date moved.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="product" id="product">
+      <p class="eyebrow">The week, written down</p>
+      <h2>One calm home for the words a meeting used to hold. <span>Write them once. The right people open them when they have a minute.</span></h2>
+      <div class="product__layout">
+        <div class="product__stage">
+          <article class="panel" data-feature="updates">
+            <p class="panel__kicker"><b>Updates in two minutes.</b> A short prompt each Thursday. Replies stay on the note, and finished work is pulled in.</p>
+            <div class="sheet">
+              <header class="sheet__head">
+                <b>Thursday update</b>
+                <span>Product · due today</span>
+              </header>
+              <div class="sheet__box">
+                <b>What moved this week?</b>
+                <p>Checkout passed QA on mobile. Desktop fixes land Monday. The ship date holds.</p>
+              </div>
+            </div>
+          </article>
+          <article class="panel" data-feature="decisions" hidden>
+            <p class="panel__kicker"><b>Decisions you can find.</b> Each call names an owner, a reason, and the note it changed.</p>
+            <div class="sheet">
+              <header class="sheet__head">
+                <b>Open decisions</b>
+                <span>Growth · 2 open</span>
+              </header>
+              <div class="sheet__box">
+                <b>Trial-to-paid slipped two points.</b>
+                <p>Finance replies by Friday. The test rolls back if the note stays unanswered.</p>
+              </div>
+            </div>
+          </article>
+          <article class="panel" data-feature="docs" hidden>
+            <p class="panel__kicker"><b>Docs that stay alive.</b> A page shows when the plan moved and the writing did not.</p>
+            <div class="sheet">
+              <header class="sheet__head">
+                <b>Platform guide</b>
+                <span>Updated 2 days ago</span>
+              </header>
+              <div class="sheet__box">
+                <b>Three sections are behind the plan.</b>
+                <p>The launch date changed. The guide still describes the old week.</p>
+              </div>
+            </div>
+          </article>
+          <article class="panel" data-feature="focus" hidden>
+            <p class="panel__kicker"><b>Focus, defended.</b> Pings wait outside deep-work hours and arrive together after.</p>
+            <div class="sheet">
+              <header class="sheet__head">
+                <b>Wednesday focus</b>
+                <span>Quiet until 16:00</span>
+              </header>
+              <div class="sheet__box">
+                <b>Four notes are waiting.</b>
+                <p>They land in one bundle when the block ends. Nothing rings in the middle.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="menu" role="tablist" aria-label="Product features">
+          <span class="menu__pill" aria-hidden="true"></span>
+          <button class="menu__btn menu__btn--on" type="button" role="tab" aria-selected="true" data-feature="updates">Write updates</button>
+          <button class="menu__btn" type="button" role="tab" aria-selected="false" data-feature="decisions">Make decisions</button>
+          <button class="menu__btn" type="button" role="tab" aria-selected="false" data-feature="docs">Keep docs alive</button>
+          <button class="menu__btn" type="button" role="tab" aria-selected="false" data-feature="focus">Protect focus</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="customers" id="customers">
+      <div class="section-head">
+        <h2>Three teams, no standing calls. <span>Read how the week looks now.</span></h2>
+        <a href="#customers">All customer stories ›</a>
+      </div>
+      <div class="stories">
+        <article class="story story--lead">
+          <header><b>Daryo</b><span>Fintech</span></header>
+          <h3>Daryo dropped its daily standup in the second week.</h3>
+          <p class="story__stat">11 h</p>
+          <p>back for each engineer, every month</p>
+        </article>
+        <article class="story">
+          <header><b>Pamir</b><span>Logistics</span></header>
+          <h3>Pamir runs three time zones without a sync call.</h3>
+          <p class="story__stat">0</p>
+          <p>recurring status meetings</p>
+        </article>
+        <article class="story">
+          <header><b>Vahdat</b><span>Health software</span></header>
+          <h3>Vahdat closes product calls in a day, not a sprint.</h3>
+          <p class="story__stat">1 day</p>
+          <p>median time to a decision</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="log" id="changelog">
+      <div class="section-head">
+        <h2>Fresh from the team. <span>Small things, every Thursday.</span></h2>
+        <a href="#changelog">See every update ›</a>
+      </div>
+      <ol class="log__list">
+        <li>
+          <time datetime="2026-10-28">Oct 28, 2026</time>
+          <span class="tag">v2.0</span>
+          <span class="badge">New</span>
+          <div>
+            <b>The weekly digest</b>
+            <p>One short read for each person, written from the week’s real work.</p>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-10-21">Oct 21, 2026</time>
+          <span class="tag">v1.18</span>
+          <span class="badge">New</span>
+          <div>
+            <b>Focus protection</b>
+            <p>Pings wait outside deep-work hours and arrive in one bundle.</p>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-10-14">Oct 14, 2026</time>
+          <span class="tag">v1.17</span>
+          <span class="badge badge--soft">Improved</span>
+          <div>
+            <b>Decisions you can find</b>
+            <p>Search by owner, team or reason. Each decision links to the note it changed.</p>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-10-07">Oct 7, 2026</time>
+          <span class="tag">v1.16</span>
+          <span class="badge badge--fix">Fixed</span>
+          <div>
+            <b>Time zones in threads</b>
+            <p>Every reply shows the reader’s local time.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="pricing" id="pricing">
+      <h2>Start free. <span>Pay per seat when the whole company reads along.</span></h2>
+      <div class="bill" role="group" aria-label="Billing period">
+        <span class="bill__pill" aria-hidden="true"></span>
+        <button class="bill__btn bill__btn--on" type="button" aria-pressed="true" data-bill="month">Monthly</button>
+        <button class="bill__btn" type="button" aria-pressed="false" data-bill="year">Yearly <em>−20%</em></button>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <h3>Starter</h3>
+          <p>For small teams finding a rhythm.</p>
+          <p class="plan__price"><b data-month="0" data-year="0">$0</b> <span>/ seat / month</span></p>
+          <ul>
+            <li>Up to 8 people</li>
+            <li>Weekly updates</li>
+            <li>30 days of history</li>
+          </ul>
+          <a class="btn btn--ghost" href="#pricing">Start for free</a>
+        </article>
+        <article class="plan plan--on">
+          <h3>Team</h3>
+          <p>For teams that ship every week.</p>
+          <p class="plan__price"><b data-month="10" data-year="8">$10</b> <span>/ seat / month</span></p>
+          <ul>
+            <li>Unlimited people</li>
+            <li>Weekly digest</li>
+            <li>Decisions log</li>
+            <li>Focus protection</li>
+          </ul>
+          <a class="btn btn--solid" href="#pricing">Start a free trial</a>
+        </article>
+        <article class="plan">
+          <h3>Company</h3>
+          <p>For companies with many teams.</p>
+          <p class="plan__price"><b data-month="18" data-year="14">$18</b> <span>/ seat / month</span></p>
+          <ul>
+            <li>Everything in Team</li>
+            <li>SSO</li>
+            <li>Portfolio digest</li>
+            <li>Priority support</li>
+          </ul>
+          <button class="btn btn--ghost" type="button" data-open="demo">Talk to sales</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="faq" id="faq">
+      <h2>Questions, answered.</h2>
+      <p class="faq__note">Can’t find yours? We reply within one working day. <button type="button" data-open="demo">Contact us</button></p>
+      <div class="faq__list">
+        <article class="faq__item faq__item--open">
+          <h3><button type="button" aria-expanded="true">Is the free plan really free?</button></h3>
+          <div class="faq__panel"><p>Yes. Up to 8 people, with weekly updates and 30 days of history. No card.</p></div>
+        </article>
+        <article class="faq__item">
+          <h3><button type="button" aria-expanded="false">Do guests count as seats?</button></h3>
+          <div class="faq__panel"><p>No. Clients and contractors can read and comment without a seat.</p></div>
+        </article>
+        <article class="faq__item">
+          <h3><button type="button" aria-expanded="false">Can we bring notes from our current tools?</button></h3>
+          <div class="faq__panel"><p>Yes. A CSV import covers the rest if a direct pull is missing.</p></div>
+        </article>
+        <article class="faq__item">
+          <h3><button type="button" aria-expanded="false">Where is the data stored?</button></h3>
+          <div class="faq__panel"><p>In the EU or the US, your choice. Encrypted at rest and in transit.</p></div>
+        </article>
+        <article class="faq__item">
+          <h3><button type="button" aria-expanded="false">Can we change plans later?</button></h3>
+          <div class="faq__panel"><p>Anytime. Upgrades apply now. Downgrades apply at the end of the period.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="close">
+      <h2>Your next meeting could be a paragraph.</h2>
+      <p>Set up a workspace in five minutes. Free for teams up to 8.</p>
+      <div class="hero__actions">
+        <button class="btn btn--ghost" type="button" data-open="demo">Book a demo</button>
+        <a class="btn btn--solid" href="#pricing">Start for free</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div>
+      <a class="brand" href="#top"><span class="brand__mark" aria-hidden="true"></span> Rivo</a>
+      <p>A calm workspace for the week.</p>
+    </div>
+    <nav aria-label="Product">
+      <b>Product</b>
+      <a href="#product">Updates</a>
+      <a href="#product">Decisions</a>
+      <a href="#product">Docs</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#changelog">Changelog</a>
+    </nav>
+    <nav aria-label="Company">
+      <b>Company</b>
+      <a href="#customers">Customers</a>
+      <a href="#faq">Questions</a>
+      <button type="button" data-open="demo">Contact</button>
+    </nav>
+  </footer>
+
+  <dialog class="dialog" id="demo">
+    <form method="dialog" class="dialog__card">
+      <h2>Book a demo</h2>
+      <p>Tell us the team size and we will write back within a working day.</p>
+      <label>Name <input name="name" required autocomplete="name"></label>
+      <label>Work email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Team size <input name="size" inputmode="numeric" required></label>
+      <p class="dialog__error" role="alert"></p>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" type="button" data-close>Close</button>
+        <button class="btn btn--solid" type="submit" value="ok">Send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="signin">
+    <form method="dialog" class="dialog__card">
+      <h2>Sign in</h2>
+      <p>This preview stays in the browser. Enter a work email to continue.</p>
+      <label>Work email <input name="email" type="email" required autocomplete="email"></label>
+      <p class="dialog__error" role="alert"></p>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" type="button" data-close>Close</button>
+        <button class="btn btn--solid" type="submit" value="ok">Continue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

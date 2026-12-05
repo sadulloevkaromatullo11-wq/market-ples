@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Sheet } from '../components'
+import { Sheet, ThemeSwitch } from '../components'
 import { api } from '../api'
 import { useFavs } from '../favs'
 import { useApp } from '../store'
 
 export default function Profile() {
-  const { user, vendor, theme, setTheme, inTelegram, loginDemo, logout, setUser, setVendor, showToast } = useApp()
+  const { user, vendor, theme, inTelegram, loginDemo, logout, setUser, setVendor, showToast } = useApp()
   const favs = useFavs()
   const navigate = useNavigate()
   const [phone, setPhone] = useState(user.phone || '')
@@ -74,7 +74,7 @@ export default function Profile() {
           </div>
           <div className="min-w-0 flex-1">
             <div className="truncate text-lg font-extrabold">{name}</div>
-            <div className="text-sm text-white/80">{user.phone || user.email || 'Рақам нест'}</div>
+            <div className="text-sm opacity-75">{user.phone || user.email || 'Рақам нест'}</div>
           </div>
           <Link to="/notifications" className="prof-icon" aria-label="Огоҳӣ">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 9a6 6 0 1 1 12 0c0 7 2 7 2 9H4c0-2 2-2 2-9Zm4 11a2 2 0 0 0 4 0" /></svg>
@@ -181,10 +181,9 @@ export default function Profile() {
         </form>
         {!inTelegram && (
           <>
-            <div className="mt-4 text-sm font-extrabold">Мавзӯъ</div>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" className={`chip ${theme === 'light' ? 'on' : ''}`} onClick={() => setTheme('light')}>Рӯшно</button>
-              <button type="button" className={`chip ${theme === 'dark' ? 'on' : ''}`} onClick={() => setTheme('dark')}>Торик</button>
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="text-sm font-extrabold">{theme === 'dark' ? 'Шабона' : 'Рӯзона'}</div>
+              <ThemeSwitch />
             </div>
             <div className="mt-4 text-sm font-extrabold">Санҷиши нақш</div>
             <div className="mt-2 grid gap-2">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Photo, Stars } from '../components'
+import { Photo, Stars, ThemeSwitch } from '../components'
+import LiquidGlassButtons from '../liquid/LiquidGlassButtons.js'
 import { api } from '../api'
 import { effective, money, when } from '../format'
 import { toggleFav, useFavs } from '../favs'
@@ -80,13 +81,16 @@ export default function Product() {
         <button type="button" onClick={() => navigate(-1)} aria-label="Бозгашт">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 5 8 12l7 7" /></svg>
         </button>
+        <span className="ml-auto flex items-center gap-2">
+          <ThemeSwitch />
         <Link to="/cart" className="relative" aria-label="Сабад">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6.5 9h11l-.8 10.2a1 1 0 0 1-1 .8H8.3a1 1 0 0 1-1-.8L6.5 9Zm2.2 0 1.2-3h4.2l1.2 3" /></svg>
           {cartCount > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-[#00a2ff] px-1 text-[9px] font-extrabold text-white">{cartCount}</span>}
         </Link>
+        </span>
       </header>
       <div className="product-layout">
-      <div className="relative bg-white">
+      <div className="relative">
         <div className="no-scrollbar flex snap-x overflow-x-auto">
           {shots.map((src, index) => (
             <Photo key={index} src={src} emoji={product.emoji} hue={product.hue} alt={product.name} className="aspect-square w-full shrink-0 snap-center" />
@@ -158,7 +162,7 @@ export default function Product() {
           <div className="text-[22px] font-extrabold leading-none">{money(effective(product))}</div>
           {product.discountPrice && <div className="mt-1 text-sm font-bold text-[#e10600] line-through">{money(product.price)}</div>}
         </div>
-        <button className="btn product-cart" disabled={busy || product.stock < 1} onClick={() => add(false)}>{product.stock < 1 ? 'Нест' : 'Ба сабад'}</button>
+        <LiquidGlassButtons label={product.stock < 1 ? 'Нест' : 'Ба сабад'} icon="none" padding="12px 20px" disabled={busy || product.stock < 1} onTap={() => add(false)} style={{ width: 'auto', minWidth: 168 }} />
       </div>
     </div>
   )

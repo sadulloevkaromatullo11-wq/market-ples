@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CityMap, PageHead, Photo } from '../components'
+import LiquidGlassButtons from '../liquid/LiquidGlassButtons.js'
 import { api } from '../api'
 import { effective, money, variantText } from '../format'
 import { useApp } from '../store'
@@ -124,7 +125,7 @@ export default function Checkout() {
             <div className="text-xs text-muted">Дарвозаи пардохт</div>
           </button>
         </section>
-        <button className="btn" disabled={busy} onClick={submit}>{busy ? 'Интизор шавед…' : 'Тасдиқи фармоиш'}</button>
+        <LiquidGlassButtons label={busy ? 'Интизор шавед…' : 'Тасдиқи фармоиш'} icon="none" padding="14px 22px" disabled={busy} onTap={submit} style={{ width: '100%' }} />
       </div>
     </div>
   )

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { BottomNav } from './components'
+import LiquidGlassButtons from './liquid/LiquidGlassButtons.js'
 import { useApp } from './store'
 import Home from './pages/Home'
 import Catalog from './pages/Catalog'
@@ -89,12 +90,10 @@ function CheckMail() {
           Рамз аз нома
           <input className="mt-1" value={code} onChange={(event) => setCode(event.target.value)} autoComplete="one-time-code" aria-label="Рамз аз нома" placeholder="Рамз аз нома" />
         </label>
-        <button className="btn" disabled={busy}>Тасдиқ</button>
+        <LiquidGlassButtons label="Тасдиқ" disabled={busy} onTap={() => confirm({ preventDefault() {} })} style={{ width: '100%' }} />
       </form>
-      <button className="btn secondary mt-3" type="button" disabled={busy || wait > 0} onClick={resend}>
-        {wait > 0 ? `Рамзро бори дигар фирист (${wait})` : 'Рамзро бори дигар фирист'}
-      </button>
-      <button className="btn ghost mt-3" type="button" disabled={busy} onClick={() => cancelEmailSignup()}>Ислоҳи почта</button>
+      <LiquidGlassButtons label={wait > 0 ? `Рамзро бори дигар фирист (${wait})` : 'Рамзро бори дигар фирист'} material="frosted" disabled={busy || wait > 0} onTap={resend} style={{ width: '100%' }} />
+      <LiquidGlassButtons label="Ислоҳи почта" material="tinted" disabled={busy} onTap={() => cancelEmailSignup()} style={{ width: '100%' }} />
       {error && <p className="mt-3 text-sm font-semibold text-sale">{error}</p>}
       {info && <p className="mt-3 text-sm font-semibold text-good">{info}</p>}
     </div>
@@ -135,14 +134,14 @@ function Welcome() {
           Почта
           <input className="mt-1" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@mail.com" />
         </label>
-        <button className="btn" disabled={busy}>Рамзро фирист</button>
+        <LiquidGlassButtons label="Рамзро фирист" disabled={busy} onTap={() => register({ preventDefault() {} })} style={{ width: '100%' }} />
       </form>
       {error && <p className="mt-3 text-sm font-semibold text-sale">{error}</p>}
       <p className="mt-6 text-xs leading-relaxed text-muted">Дар Telegram воридшавӣ худкор аст. Ин ҷо барои санҷиш нақшро интихоб кунед.</p>
       <div className="mt-3 grid gap-3">
-        <button className="btn secondary" disabled={busy} onClick={() => enter('buyer')}>Идома ҳамчун харидор</button>
-        <button className="btn ghost" disabled={busy} onClick={() => enter('vendor')}>Кабинети фурӯшанда</button>
-        <button className="btn ghost" disabled={busy} onClick={() => enter('admin')}>Панели админ</button>
+        <LiquidGlassButtons label="Идома ҳамчун харидор" material="frosted" disabled={busy} onTap={() => enter('buyer')} style={{ width: '100%' }} />
+        <LiquidGlassButtons label="Кабинети фурӯшанда" material="tinted" disabled={busy} onTap={() => enter('vendor')} style={{ width: '100%' }} />
+        <LiquidGlassButtons label="Панели админ" material="tinted" disabled={busy} onTap={() => enter('admin')} style={{ width: '100%' }} />
       </div>
     </div>
   )
